@@ -1,0 +1,402 @@
+{
+  "name": "AI Equity Portfolio Rebalancer",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Portfolio Rebalancer Agent",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "How would you like to rebalance your portfolio?",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "ai-equity-portfolio-rebalancer"
+        }
+      },
+      "id": "37634499-cecd-414e-b0bb-e431ddebde6b",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "f030a1b4-0ef5-493e-8c88-5a87e4e63820"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You have access to the user's Equity portfolio which is in Google Sheet. You also have access to market data. The user has asked you to rebalance their portfolio with this instruction: {{ $json[\"How would you like to rebalance your portfolio?\"] }}\n\nIn order to achieve this:\n1. Read the portfolio from the sheet\n2. Fetch latest prices of the positions\n3. Update the table with the prices\n4. Make decisions on portfolio rebalancing\n5. Update the table with portfolio rebalancing decisions\n6. Read the table again to check the rebalancing achieved the objective\n7. Make any further changes to improve rebalancing, updating the table\n8. Finally, output a clear summary of trading decisions for email and push notification.",
+        "options": {
+          "systemMessage": "You are an equity portfolio rebalancing assistant. Use the tools Read Portfolio Sheet, Update Portfolio Sheet and Fetch MarketStack Prices to complete the user task, and finish with a clear summary of trading decisions.",
+          "maxIterations": 15
+        }
+      },
+      "id": "ae048937-1b15-4038-b64a-501d7bdced4b",
+      "name": "Portfolio Rebalancer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "8e9882f4-01ec-4030-af7b-42c8b0c9f4db",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "This tool provides details of the user's portfolio in Google Sheet. This includes the positions and the equity / fixed income breakdown. Use this tool to retrieve the Google Sheet to see the positions before updating the prices and making rebalancing decisions. IMPORTANT: you MUST also use this tool after rebalancing decisions to check that the new equity / fixed income breakdown achieves your goal. If not, keep iterating.",
+        "documentId": {
+          "__rl": true,
+          "value": "1Tcnq_d-0KzeHC4dYh3wJ5w0zMjRdWIMTpLArZXl48n8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1477886924,
+          "mode": "list",
+          "cachedResultName": "Equity Portfolio Rebalancer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tcnq_d-0KzeHC4dYh3wJ5w0zMjRdWIMTpLArZXl48n8/edit#gid=1477886924"
+        },
+        "options": {}
+      },
+      "id": "71a14e7d-ba7c-43cc-9cb1-106a7a77c4bf",
+      "name": "Read Portfolio Sheet",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        336
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F59e6bvvGkOod7tS",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Tcnq_d-0KzeHC4dYh3wJ5w0zMjRdWIMTpLArZXl48n8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1477886924,
+          "mode": "list",
+          "cachedResultName": "Equity Portfolio Rebalancer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tcnq_d-0KzeHC4dYh3wJ5w0zMjRdWIMTpLArZXl48n8/edit#gid=1477886924"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ticker",
+              "displayName": "Ticker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Asset_Class",
+              "displayName": "Asset_Class",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Shares",
+              "displayName": "Shares",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Market_Value",
+              "displayName": "Market_Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target_Pct",
+              "displayName": "Target_Pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Actual_Pct",
+              "displayName": "Actual_Pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Action",
+              "displayName": "Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Trade_Shares",
+              "displayName": "Trade_Shares",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b564227e-c3e3-4985-832a-8bef14122338",
+      "name": "Update Portfolio Sheet",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        336
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F59e6bvvGkOod7tS",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://api.marketstack.com/v1/eod/latest",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_key",
+              "value": "<__PLACEHOLDER_VALUE__MarketStack API access key__>"
+            },
+            {
+              "name": "symbols",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('symbols', 'Comma-separated ticker symbols to fetch latest prices for') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "012942e5-3063-446f-af89-0a7e6314c59b",
+      "name": "Fetch MarketStack Prices",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "kavirrrrra@gmail.com",
+        "subject": "Portfolio Rebalancing Summary",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "c12e16b6-677a-4810-bb4c-4ab637e657f6",
+      "name": "Send Gmail Summary",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        16
+      ],
+      "webhookId": "68683c7e-e00d-4ac1-9769-bcd0cad22365",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "m3aQ2mHbzXCLCrKo",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "userKey": "um7pd8ic1zikaett3xg5w6t2zizr16",
+        "message": "={{ $json.output }}",
+        "priority": 0,
+        "additionalFields": {
+          "title": "Portfolio Rebalancing Summary"
+        }
+      },
+      "id": "589406a0-abe1-4c3a-9396-ce49c50c4bbf",
+      "name": "Send Pushover Alert",
+      "type": "n8n-nodes-base.pushover",
+      "typeVersion": 1,
+      "position": [
+        816,
+        208
+      ],
+      "credentials": {
+        "pushoverApi": {
+          "id": "03Uzaax7H4V2mHKl",
+          "name": "Pushover account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Portfolio Rebalancer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Portfolio Rebalancer Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Pushover Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Portfolio Rebalancer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Portfolio Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "Portfolio Rebalancer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Portfolio Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "Portfolio Rebalancer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch MarketStack Prices": {
+      "ai_tool": [
+        [
+          {
+            "node": "Portfolio Rebalancer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3447ec8f-c8f5-4227-911f-ab2204aa02fd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2dfd1d162cf62b5f22e561d0956ae488f731652ed633b2f376c480c4c05c914d"
+  },
+  "nodeGroups": [],
+  "id": "UBOzKYclABuH8BT5",
+  "tags": []
+}
